@@ -1,5 +1,6 @@
 use bevy::color::palettes::basic::WHITE;
 use bevy::prelude::*;
+use bevy_movement::linear::follow::FollowTarget;
 use bevy_movement::linear::{
     LinearMovement,
     MovementType,
@@ -35,6 +36,22 @@ fn setup(mut commands: Commands) {
         ))
         .observe(arrived)
         .id();
+    commands.spawn((
+        Transform::from_xyz(-128., 0., 0.),
+        Sprite {
+            color: WHITE.into(),
+            custom_size: Some(Vec2::new(64., 64.)),
+            ..default()
+        },
+        LinearMovement {
+            movement_type: MovementType::Linear(40.),
+            ..default()
+        },
+        FollowTarget {
+            target: linear_id,
+            is_chain: false,
+        },
+    ));
     let stepper_id = commands
         .spawn((
             Transform::from_translation(Vec3::new(0.0, 0.0, 0.0)),

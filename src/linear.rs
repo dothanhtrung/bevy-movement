@@ -1,9 +1,12 @@
 pub mod circle;
+pub mod follow;
 
 use crate::linear::circle::{
     circle_travel,
     CircleMovement,
 };
+#[cfg(not(feature = "path_finding"))]
+use crate::linear::follow::following;
 use crate::{
     Arrived,
     Destination,
@@ -88,9 +91,9 @@ where
         }
 
         #[cfg(not(feature = "path_finding"))]
-        let systems = (circle_travel, check_arrived, straight_travel, stepper_check);
+        let systems = (circle_travel, check_arrived, straight_travel, stepper_check, following);
         //         #[cfg(feature = "path_finding")]
-        //         let systems = (circle_travel, check_arrived, straight_travel, update_travel_stop, stepper_check);
+        //         let systems = (circle_travel, check_arrived, straight_travel, update_travel_stop, stepper_check, following);
         //
         //         #[cfg(feature = "path_finding")]
         //         app.insert_resource(GridInfo::default());
