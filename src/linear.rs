@@ -2,8 +2,8 @@ pub mod circle;
 pub mod follow;
 
 use crate::linear::circle::{
-    circle_travel,
     CircleMovement,
+    circle_travel,
 };
 #[cfg(not(feature = "path_finding"))]
 use crate::linear::follow::following;
@@ -32,7 +32,6 @@ use std::time::Duration;
 // #[cfg(feature = "path_finding")]
 // use bevy::prelude::Resource;
 use bevy::prelude::{
-    in_state,
     Commands,
     Component,
     Entity,
@@ -47,8 +46,12 @@ use bevy::prelude::{
     Update,
     Vec3,
     Vec3Swizzles,
+    in_state,
 };
-use bevy::time::TimerMode;
+use bevy::time::{
+    Timer,
+    TimerMode,
+};
 use bevy_auto_timer::{
     AutoTimer,
     AutoTimerFinished,
@@ -237,17 +240,9 @@ fn stepper_check(
 ) {
     for (e, straight_movement, circle_movement) in query.iter() {
         let config = if let Some(movement) = straight_movement {
-            if let MovementType::Stepper(config) = &movement.movement_type {
-                Some(config)
-            } else {
-                None
-            }
+            if let MovementType::Stepper(config) = &movement.movement_type { Some(config) } else { None }
         } else if let Some(movement) = circle_movement {
-            if let MovementType::Stepper(config) = &movement.movement_type {
-                Some(config)
-            } else {
-                None
-            }
+            if let MovementType::Stepper(config) = &movement.movement_type { Some(config) } else { None }
         } else {
             None
         };
@@ -256,8 +251,11 @@ fn stepper_check(
             let timer_sec = if config.is_stepping { config.step_timer } else { config.still_timer };
             commands.entity(e).remove::<MovementBuilder>();
             commands.entity(e).with_children(|p| {
-                p.spawn((StepperTimer, AutoTimer::from_seconds(timer_sec, TimerMode::Once)))
-                    .observe(on_step_timer_finished);
+                p.spawn((
+                    StepperTimer,
+                    AutoTimer::default().with_timer(0, Timer::from_seconds(timer_sec, TimerMode::Once)),
+                ))
+                .observe(on_step_timer_finished);
             });
         }
     }
@@ -269,34 +267,37 @@ fn on_step_timer_finished(
     mut timer: Query<(&ChildOf, &mut AutoTimer), With<StepperTimer>>,
 ) {
     if let Ok((parent, mut timer)) = timer.get_mut(trigger.entity) {
-        timer.timer.pause();
+        let Some(mut timer) = timer.timers.get_mut(&0) else {
+            return;
+        };
+        timer.pause();
         if let Ok((straight_movement, circle_movement)) = movements.get_mut(parent.0) {
             if let Some(mut movement) = straight_movement {
                 if let MovementType::Stepper(config) = &mut movement.movement_type {
                     if config.is_stepping {
                         config.is_stepping = false;
-                        timer.timer.set_duration(Duration::from_secs_f32(config.still_timer));
+                        timer.set_duration(Duration::from_secs_f32(config.still_timer));
                     } else {
                         config.is_stepping = true;
-                        timer.timer.set_duration(Duration::from_secs_f32(config.step_timer));
+                        timer.set_duration(Duration::from_secs_f32(config.step_timer));
                     }
 
-                    timer.timer.reset();
-                    timer.timer.unpause();
+                    timer.reset();
+                    timer.unpause();
                 }
             }
             if let Some(mut movement) = circle_movement {
                 if let MovementType::Stepper(config) = &mut movement.movement_type {
                     if config.is_stepping {
                         config.is_stepping = false;
-                        timer.timer.set_duration(Duration::from_secs_f32(config.still_timer));
+                        timer.set_duration(Duration::from_secs_f32(config.still_timer));
                     } else {
                         config.is_stepping = true;
-                        timer.timer.set_duration(Duration::from_secs_f32(config.step_timer));
+                        timer.set_duration(Duration::from_secs_f32(config.step_timer));
                     }
 
-                    timer.timer.reset();
-                    timer.timer.unpause();
+                    timer.reset();
+                    timer.unpause();
                 }
             }
         }
