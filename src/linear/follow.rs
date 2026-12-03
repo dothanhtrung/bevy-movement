@@ -29,7 +29,7 @@ impl FollowTarget {
 }
 
 // TODO: Predict the target position
-// TODO: Allow to only check the target pos on timer
+// TODO: Allow to only check the target pos on timer to avoid flooding event
 pub(crate) fn following(
     mut commands: Commands,
     query: Query<(Entity, &LinearMovement, &FollowTarget)>,
