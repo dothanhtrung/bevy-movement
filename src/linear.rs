@@ -89,8 +89,8 @@ where
             panic!("LinearMovementPlugin with 'physic' feature requires avian PhysicsPlugins. Add it first!");
         }
 
-        if !app.is_plugin_added::<AutoTimerPlugin<T>>() {
-            app.add_plugins(AutoTimerPlugin::new(self.states.clone()));
+        if !app.is_plugin_added::<AutoTimerPlugin>() {
+            app.add_plugins(AutoTimerPlugin);
         }
 
         #[cfg(not(feature = "path_finding"))]
@@ -267,7 +267,7 @@ fn on_step_timer_finished(
     mut timer: Query<(&ChildOf, &mut AutoTimer), With<StepperTimer>>,
 ) {
     if let Ok((parent, mut timer)) = timer.get_mut(trigger.entity) {
-        let Some(mut timer) = timer.timers.get_mut(&0) else {
+        let Some(timer) = timer.timers.get_mut(&0) else {
             return;
         };
         timer.pause();
