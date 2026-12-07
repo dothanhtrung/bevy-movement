@@ -9,8 +9,7 @@ use bevy::color::palettes::basic::{
 use bevy::prelude::*;
 use bevy::window::WindowResolution;
 use bevy_movement::linear::{
-    GridInfo,
-    LinearMovement,
+    GridInfo, LinearMovement, MovementType,
 };
 use bevy_movement::mouse_control::MouseMovementObject;
 use bevy_movement::MovementPluginAnyState;

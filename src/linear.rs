@@ -5,7 +5,6 @@ use crate::linear::circle::{
     CircleMovement,
     circle_travel,
 };
-#[cfg(not(feature = "path_finding"))]
 use crate::linear::follow::following;
 use crate::{
     Arrived,
@@ -28,9 +27,8 @@ use bevy::ecs::query::{
     With,
     Without,
 };
-use std::time::Duration;
-// #[cfg(feature = "path_finding")]
-// use bevy::prelude::Resource;
+#[cfg(feature = "experimental_path_finding")]
+use bevy::prelude::Resource;
 use bevy::prelude::{
     Commands,
     Component,
@@ -57,11 +55,12 @@ use bevy_auto_timer::{
     AutoTimerFinished,
     AutoTimerPlugin,
 };
-// #[cfg(feature = "path_finding")]
-// use bevy_northstar::prelude::{
-//     AgentPos,
-//     NextPos,
-// };
+#[cfg(feature = "experimental_path_finding")]
+use bevy_northstar::prelude::{
+    AgentPos,
+    NextPos,
+};
+use std::time::Duration;
 
 pub(crate) struct LinearMovementPlugin<T>
 where
@@ -93,21 +92,24 @@ where
             app.add_plugins(AutoTimerPlugin);
         }
 
-        #[cfg(not(feature = "path_finding"))]
-        let systems = (circle_travel, check_arrived, straight_travel, stepper_check, following);
-        //         #[cfg(feature = "path_finding")]
-        //         let systems = (circle_travel, check_arrived, straight_travel, update_travel_stop, stepper_check, following);
-        //
-        //         #[cfg(feature = "path_finding")]
-        //         app.insert_resource(GridInfo::default());
+        let common_systems = (circle_travel, check_arrived, straight_travel, stepper_check, following);
+        #[cfg(feature = "experimental_path_finding")]
+        let path_finding_systems = (update_travel_stop,);
+
+        #[cfg(feature = "experimental_path_finding")]
+        app.insert_resource(GridInfo::default());
 
         app.add_observer(next_des);
 
         if self.states.is_empty() {
-            app.add_systems(Update, systems);
+            app.add_systems(Update, common_systems);
+            #[cfg(feature = "experimental_path_finding")]
+            app.add_systems(Update, path_finding_systems);
         } else {
             for state in &self.states {
-                app.add_systems(Update, systems.run_if(in_state(state.clone())));
+                app.add_systems(Update, common_systems.run_if(in_state(state.clone())));
+                #[cfg(feature = "experimental_path_finding")]
+                app.add_systems(Update, path_finding_systems.run_if(in_state(state.clone())));
             }
         }
     }
@@ -227,12 +229,12 @@ impl LinearMovement {
     }
 }
 
-// #[cfg(feature = "path_finding")]
-// #[derive(Resource, Default)]
-// pub struct GridInfo {
-//     pub tile_size: Vec3,
-//     pub grid_offset: Vec3,
-// }
+#[cfg(feature = "experimental_path_finding")]
+#[derive(Resource, Default)]
+pub struct GridInfo {
+    pub tile_size: Vec3,
+    pub grid_offset: Vec3,
+}
 
 fn stepper_check(
     mut commands: Commands,
@@ -364,14 +366,14 @@ fn straight_travel(mut query: Query<(&mut Transform, &mut LinearMovement, &mut L
 
 fn check_arrived(
     mut commands: Commands,
-    #[cfg(not(feature = "path_finding"))] mut query: Query<(&Transform, &mut LinearMovement, Entity, Entity, Entity)>,
-    // #[cfg(feature = "path_finding")] mut query: Query<(
-    //     &Transform,
-    //     &mut LinearMovement,
-    //     Entity,
-    //     &mut AgentPos,
-    //     &NextPos,
-    // )>,
+    #[cfg(not(feature = "experimental_path_finding"))] mut query: Query<(&Transform, &mut LinearMovement, Entity, Entity, Entity)>,
+    #[cfg(feature = "experimental_path_finding")] mut query: Query<(
+        &Transform,
+        &mut LinearMovement,
+        Entity,
+        &mut AgentPos,
+        &NextPos,
+    )>,
 ) {
     for (transform, mut movement, e, mut _agent_pos, _next_pos) in query.iter_mut() {
         if movement.des.is_empty() || movement.is_freezed {
@@ -400,28 +402,28 @@ fn check_arrived(
             }
             movement.des.remove(0);
 
-            // #[cfg(feature = "path_finding")]
-            // {
-            //     _agent_pos.0 = _next_pos.0;
-            //     commands.entity(e).remove::<NextPos>();
-            // }
+            #[cfg(feature = "experimental_path_finding")]
+            {
+                _agent_pos.0 = _next_pos.0;
+                commands.entity(e).remove::<NextPos>();
+            }
         }
     }
 }
 
-// #[cfg(feature = "path_finding")]
-// fn update_travel_stop(mut query: Query<(&NextPos, &mut LinearMovement)>, grid_info: Res<GridInfo>) {
-//     for (next_pos, mut movement) in query.iter_mut() {
-//         let next_pos_f = next_pos.0.as_vec3() * grid_info.tile_size + grid_info.grid_offset;
-//         if let Some(des) = movement.des.first() {
-//             if next_pos_f != des.pos {
-//                 movement.des = vec![Destination::from_pos(next_pos_f)];
-//             }
-//         } else {
-//             movement.des = vec![Destination::from_pos(next_pos_f)];
-//         }
-//     }
-// }
+#[cfg(feature = "experimental_path_finding")]
+fn update_travel_stop(mut query: Query<(&NextPos, &mut LinearMovement)>, grid_info: Res<GridInfo>) {
+    for (next_pos, mut movement) in query.iter_mut() {
+        let next_pos_f = next_pos.0.as_vec3() * grid_info.tile_size + grid_info.grid_offset;
+        if let Some(des) = movement.des.first() {
+            if next_pos_f != des.pos {
+                movement.des = vec![Destination::from_pos(next_pos_f)];
+            }
+        } else {
+            movement.des = vec![Destination::from_pos(next_pos_f)];
+        }
+    }
+}
 
 fn next_des(trigger: On<NextDes>, mut query: Query<&mut LinearMovement>) {
     if let Ok(mut movement) = query.get_mut(trigger.entity) {

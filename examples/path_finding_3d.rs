@@ -7,8 +7,7 @@ use bevy::camera_controller::free_camera::{
 };
 use bevy::prelude::*;
 use bevy_movement::linear::{
-    GridInfo,
-    LinearMovement,
+    GridInfo, LinearMovement, MovementType,
 };
 use bevy_movement::mouse_control::{
     ClickCatcher,
@@ -21,7 +20,7 @@ use bevy_northstar::prelude::{
     AgentOfGrid,
     GridSettingsBuilder,
     Nav,
-    NorthstarDebugPlugin,
+    // NorthstarDebugPlugin,
     OrdinalNeighborhood3d,
 };
 use bevy_northstar::OrdinalGrid3d;
@@ -43,7 +42,7 @@ fn main() {
     // NorthstarPlugin for path finding
     app.add_plugins((
         NorthstarPlugin::<OrdinalNeighborhood3d>::default(),
-        NorthstarDebugPlugin::<OrdinalNeighborhood3d>::default(),
+        // NorthstarDebugPlugin::<OrdinalNeighborhood3d>::default(),
     ));
 
     app.add_plugins(MovementPluginAnyState::any()) // This plugin

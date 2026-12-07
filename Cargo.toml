@@ -17,7 +17,7 @@ avian2d = { version = ">=0.8", optional = true }
 leafwing-input-manager = { version = ">=0.22", optional = true }
 serde = { version = "1.0", features = ["derive"], optional = true }
 bevy_auto_timer = { version = ">=0.6" }
-# bevy_northstar = { version = ">=0.8", default-features = false, features = ["parallel"], optional = true }
+bevy_northstar = { version = ">=0.8", default-features = false, features = ["parallel"], optional = true }
 
 [dev-dependencies]
 bevy = { version = ">=0.20", features = ["dynamic_linking", "free_camera"] }
@@ -35,7 +35,7 @@ debug = []
 mouse_control = ["bevy/bevy_render", "bevy/bevy_window"]
 kb_control = ["leafwing-input-manager"]
 # Temporary ignore this feature because bevy_northstar is not support bevy 0.20 yet
-path_finding = []
+experimental_path_finding = ["bevy_northstar"]
 
 
 [[example]]
@@ -52,8 +52,8 @@ required-features = ["mouse_control", "kb_control", "2d"]
 
 [[example]]
 name = "path_finding_2d"
-required-features = ["2d", "path_finding", "mouse_control"]
+required-features = ["2d", "experimental_path_finding", "mouse_control"]
 
 [[example]]
 name = "path_finding_3d"
-required-features = ["mouse_control", "path_finding"]
+required-features = ["mouse_control", "experimental_path_finding"]

@@ -3,7 +3,7 @@
     "rust-analyzer": {
       "initialization_options": {
         "cargo": {
-          "features": ["collider_2d", "serialize"]
+          "features": ["collider_2d", "serialize", "experimental_path_finding"]
         }
       }
     }
