@@ -3,20 +3,20 @@
 
 #[cfg(feature = "collider_3d")]
 use avian3d::{
+    PhysicsPlugins,
     prelude::{
         Collider,
         PhysicsDebugPlugin,
         RigidBody,
     },
-    PhysicsPlugins,
 };
 use bevy::prelude::*;
+use bevy_movement::MovementPluginAnyState;
 use bevy_movement::linear::LinearMovement;
 use bevy_movement::mouse_control::{
     ClickCatcher,
     MouseMovementObject,
 };
-use bevy_movement::MovementPluginAnyState;
 use bevy_movement::{
     kb_control::KbMovementObject,
     linear::MovementType,

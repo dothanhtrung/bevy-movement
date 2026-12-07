@@ -9,7 +9,6 @@ use bevy::app::Update;
 #[cfg(feature = "experimental_path_finding")]
 use bevy::prelude::UVec3;
 use bevy::prelude::{
-    in_state,
     App,
     ButtonInput,
     Camera,
@@ -28,6 +27,7 @@ use bevy::prelude::{
     Vec3,
     Window,
     Without,
+    in_state,
 };
 #[cfg(feature = "experimental_path_finding")]
 use bevy_northstar::prelude::Pathfind;

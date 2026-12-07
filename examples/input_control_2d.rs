@@ -3,19 +3,19 @@
 
 #[cfg(feature = "collider_2d")]
 use avian2d::{
+    PhysicsPlugins,
     prelude::{
         Collider,
         GravityScale,
         PhysicsDebugPlugin,
         RigidBody,
     },
-    PhysicsPlugins,
 };
 use bevy::color::palettes::basic::WHITE;
 use bevy::prelude::*;
+use bevy_movement::MovementPluginAnyState;
 use bevy_movement::linear::LinearMovement;
 use bevy_movement::mouse_control::MouseMovementObject;
-use bevy_movement::MovementPluginAnyState;
 use bevy_movement::{
     kb_control::KbMovementObject,
     linear::MovementType,

@@ -5,7 +5,10 @@ use crate::linear::circle::{
     CircleMovement,
     circle_travel,
 };
-use crate::linear::follow::following;
+use crate::linear::follow::{
+    catch_up,
+    following,
+};
 use crate::{
     Arrived,
     Destination,
@@ -99,7 +102,7 @@ where
         #[cfg(feature = "experimental_path_finding")]
         app.insert_resource(GridInfo::default());
 
-        app.add_observer(next_des);
+        app.add_observer(next_des).add_observer(catch_up);
 
         if self.states.is_empty() {
             app.add_systems(Update, common_systems);
@@ -366,7 +369,13 @@ fn straight_travel(mut query: Query<(&mut Transform, &mut LinearMovement, &mut L
 
 fn check_arrived(
     mut commands: Commands,
-    #[cfg(not(feature = "experimental_path_finding"))] mut query: Query<(&Transform, &mut LinearMovement, Entity, Entity, Entity)>,
+    #[cfg(not(feature = "experimental_path_finding"))] mut query: Query<(
+        &Transform,
+        &mut LinearMovement,
+        Entity,
+        Entity,
+        Entity,
+    )>,
     #[cfg(feature = "experimental_path_finding")] mut query: Query<(
         &Transform,
         &mut LinearMovement,

@@ -47,10 +47,7 @@ fn setup(mut commands: Commands) {
             movement_type: MovementType::Linear(40.),
             ..default()
         },
-        FollowTarget {
-            target: linear_id,
-            is_chain: false,
-        },
+        FollowTarget::from_target(linear_id),
     ));
     let stepper_id = commands
         .spawn((

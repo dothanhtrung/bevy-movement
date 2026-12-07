@@ -6,14 +6,17 @@ use bevy::camera_controller::free_camera::{
     FreeCameraPlugin,
 };
 use bevy::prelude::*;
+use bevy_movement::MovementPluginAnyState;
 use bevy_movement::linear::{
-    GridInfo, LinearMovement, MovementType,
+    GridInfo,
+    LinearMovement,
+    MovementType,
 };
 use bevy_movement::mouse_control::{
     ClickCatcher,
     MouseMovementObject,
 };
-use bevy_movement::MovementPluginAnyState;
+use bevy_northstar::OrdinalGrid3d;
 use bevy_northstar::components::AgentPos;
 use bevy_northstar::plugin::NorthstarPlugin;
 use bevy_northstar::prelude::{
@@ -23,7 +26,6 @@ use bevy_northstar::prelude::{
     // NorthstarDebugPlugin,
     OrdinalNeighborhood3d,
 };
-use bevy_northstar::OrdinalGrid3d;
 
 fn main() {
     let mut app = App::new();

@@ -1,14 +1,21 @@
 use crate::{
+    Arrived,
     Destination,
     NextDes,
     linear::LinearMovement,
 };
-use bevy::prelude::{
-    Commands,
-    Component,
-    Entity,
-    Query,
-    Transform,
+use bevy::{
+    ecs::{
+        event::EntityEvent,
+        observer::On,
+    },
+    prelude::{
+        Commands,
+        Component,
+        Entity,
+        Query,
+        Transform,
+    },
 };
 
 #[cfg_attr(feature = "serialize", derive(serde::Deserialize, serde::Serialize))]
@@ -16,6 +23,7 @@ use bevy::prelude::{
 #[require(LinearMovement)]
 pub struct FollowTarget {
     pub target: Entity,
+    pub caught_distance: f32,
     pub is_chain: bool,
 }
 
@@ -23,9 +31,16 @@ impl FollowTarget {
     pub fn from_target(target: Entity) -> Self {
         Self {
             target,
+            caught_distance: 0.,
             is_chain: false,
         }
     }
+}
+
+#[derive(EntityEvent)]
+pub struct CatchUp {
+    pub entity: Entity,
+    pub caught_target: Entity,
 }
 
 // TODO: Predict the target position
@@ -45,5 +60,30 @@ pub(crate) fn following(
                 is_chain: follow.is_chain,
             });
         }
+    }
+}
+
+pub(crate) fn catch_up(
+    trigger: On<Arrived>,
+    mut commands: Commands,
+    query: Query<(Entity, &LinearMovement, &FollowTarget)>,
+    transforms: Query<&Transform>,
+) {
+    let Ok((entity, movement, target)) = query.get(trigger.entity) else {
+        return;
+    };
+    let Ok(main_object) = transforms.get(entity) else {
+        return;
+    };
+    let Ok(target_object) = transforms.get(target.target) else {
+        return;
+    };
+
+    let distance = main_object.translation.distance(target_object.translation);
+    if distance <= movement.epsilon || distance < target.caught_distance {
+        commands.trigger(CatchUp {
+            entity,
+            caught_target: target.target,
+        });
     }
 }

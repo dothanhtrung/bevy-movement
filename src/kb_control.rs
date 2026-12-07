@@ -12,7 +12,6 @@ use bevy::math::{
     Vec3,
 };
 use bevy::prelude::{
-    in_state,
     Commands,
     Component,
     Entity,
@@ -26,7 +25,9 @@ use bevy::prelude::{
     Transform,
     Update,
     With,
+    in_state,
 };
+use leafwing_input_manager::Actionlike;
 use leafwing_input_manager::prelude::{
     ActionState,
     GamepadStick,
@@ -34,7 +35,6 @@ use leafwing_input_manager::prelude::{
     InputMap,
     VirtualDPad,
 };
-use leafwing_input_manager::Actionlike;
 
 pub(crate) struct KbControlMovementPlugin<T>
 where

@@ -8,11 +8,14 @@ use bevy::color::palettes::basic::{
 };
 use bevy::prelude::*;
 use bevy::window::WindowResolution;
+use bevy_movement::MovementPluginAnyState;
 use bevy_movement::linear::{
-    GridInfo, LinearMovement, MovementType,
+    GridInfo,
+    LinearMovement,
+    MovementType,
 };
 use bevy_movement::mouse_control::MouseMovementObject;
-use bevy_movement::MovementPluginAnyState;
+use bevy_northstar::CardinalGrid;
 use bevy_northstar::components::AgentPos;
 use bevy_northstar::plugin::NorthstarPlugin;
 use bevy_northstar::prelude::{
@@ -20,7 +23,6 @@ use bevy_northstar::prelude::{
     GridSettingsBuilder,
     Nav,
 };
-use bevy_northstar::CardinalGrid;
 
 fn main() {
     let mut app = App::new();
