@@ -40,7 +40,13 @@ impl FollowTarget {
 #[derive(EntityEvent)]
 pub struct CatchUp {
     pub entity: Entity,
-    pub caught_target: Entity,
+    pub target: Entity,
+}
+
+#[derive(EntityEvent)]
+pub struct TargetLost {
+    pub entity: Entity,
+    pub target: Entity,
 }
 
 // TODO: Predict the target position
@@ -59,6 +65,12 @@ pub(crate) fn following(
                 des: Destination::from_pos(target.translation),
                 is_chain: follow.is_chain,
             });
+        } else {
+            commands.trigger(TargetLost {
+                entity,
+                target: follow.target,
+            });
+            commands.entity(entity).remove::<FollowTarget>();
         }
     }
 }
@@ -83,7 +95,7 @@ pub(crate) fn catch_up(
     if distance <= movement.epsilon || distance < target.caught_distance {
         commands.trigger(CatchUp {
             entity,
-            caught_target: target.target,
+            target: target.target,
         });
     }
 }
